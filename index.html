@@ -1,0 +1,496 @@
+<!DOCTYPE html><html><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;"><meta http-equiv="x-dns-prefetch-control" content="off"><script src="https://puc.poecdn.net/authenticated_preview_page/standard.3ef2c256959faf5a756d.js"></script>
+    <meta charset="utf-8">
+    <title>Poe</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script src="https://puc.poecdn.net/authenticated_preview_page/disableWebRTC.9710cebe07429a9e8e06.js"></script><meta name="x-poe-allow-downloads" content="true"><meta name="x-poe-datastore-behavior" content="disabled"><script src="https://puc.poecdn.net/authenticated_preview_page/tw.50ec1b0612bf5b0c30a5.js"></script><script src="https://puc.poecdn.net/authenticated_preview_page/deps.faccd16000d314dc16d5.js"></script><script src="https://puc.poecdn.net/authenticated_preview_page/exports.b0f0f482cdeb5302b0b9.js"></script><script src="https://puc.poecdn.net/authenticated_preview_page/renderer.75c73ae6b4235f62945a.js"></script><script>Object.defineProperty(exports, "__esModule", {value: true}); function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _react = require('react');
+var _framermotion = require('framer-motion');
+var _lucidereact = require('lucide-react');
+
+const NAVY = "#1a2142";
+const NAVY_LIGHT = "#1e2a4a";
+const NAVY_CARD = "#243058";
+const GOLD = "#c9a84c";
+const GOLD_LIGHT = "#e0bb6e";
+
+const REVENUE_BANDS = [
+  { label: "Less than ₹1 Crore", midpointLac: 75 },
+  { label: "₹1 Crore – ₹3 Crore", midpointLac: 200 },
+  { label: "₹3 Crore – ₹10 Crore", midpointLac: 600 },
+  { label: "₹10 Crore – ₹25 Crore", midpointLac: 1700 },
+  { label: "More than ₹25 Crore", midpointLac: 3000 },
+];
+
+const QUESTIONS = [
+  {
+    id: "q1",
+    category: "Business Profile",
+    question: "What is your approximate annual revenue?",
+    subtitle: "This is used to estimate the financial scale of any leaks identified.",
+    isRevenueBand: true,
+    options: REVENUE_BANDS.map((b, i) => ({ label: b.label, score: 0, bandIndex: i })),
+    finding: null,
+    weight: 0,
+  },
+  {
+    id: "q2",
+    category: "Customer Concentration",
+    question: "What percentage of your total revenue comes from your top 3 customers?",
+    subtitle: "Include channel partners, distributors, or anchor clients.",
+    options: [
+      { label: "Less than 30%", score: 0 },
+      { label: "30% – 50%", score: 1 },
+      { label: "50% – 70%", score: 2 },
+      { label: "More than 70%", score: 3 },
+    ],
+    finding: "Customer concentration risk: Your top 3 customers likely control a disproportionate share of revenue. This structurally weakens your pricing power and creates hidden vulnerability — even if those relationships currently feel stable.",
+    weight: 3,
+  },
+  {
+    id: "q3",
+    category: "Pricing Architecture",
+    question: "When did you last formally review and revise your pricing?",
+    subtitle: "'Formally' means a deliberate review of margins, costs, and market position — not just a deal-by-deal negotiation.",
+    options: [
+      { label: "Within the last 6 months", score: 0 },
+      { label: "6 to 12 months ago", score: 1 },
+      { label: "12 to 24 months ago", score: 2 },
+      { label: "More than 2 years ago / never formally reviewed", score: 3 },
+    ],
+    finding: "Pricing staleness: Your fee structure is likely not keeping pace with input cost inflation. Every month without a pricing review, the gap between costs and revenue silently narrows — without anyone making a decision for it to happen.",
+    weight: 3,
+  },
+  {
+    id: "q4",
+    category: "Margin Health",
+    question: "How has your gross margin percentage changed over the last 2 years?",
+    subtitle: "If you don't track gross margin separately, select the last option.",
+    options: [
+      { label: "Improved by more than 2%", score: 0 },
+      { label: "Stayed roughly the same", score: 1 },
+      { label: "Declined by 1% to 3%", score: 2 },
+      { label: "Declined by more than 3%, or I don't track it precisely", score: 3 },
+    ],
+    finding: "Margin compression or blind spot: Either your margin has been declining — costs outpacing price — or you lack the visibility to know which is happening. Both are significant problems that compound year over year.",
+    weight: 3,
+  },
+  {
+    id: "q5",
+    category: "Pipeline & Acquisition",
+    question: "How do you acquire most new customers?",
+    subtitle: "Be honest about how new revenue actually arrives — not how you'd like it to.",
+    options: [
+      { label: "Structured outreach with a managed pipeline", score: 0 },
+      { label: "Mix of active outreach and referrals", score: 1 },
+      { label: "Mostly inbound referrals", score: 2 },
+      { label: "Existing relationships only — no active new-customer pipeline", score: 3 },
+    ],
+    finding: "Pipeline dependency: New revenue arrives through relationships and reputation rather than a commercial system. This is sustainable until a key relationship changes — at which point there is no mechanism to replace it quickly.",
+    weight: 2,
+  },
+  {
+    id: "q6",
+    category: "Receivables Management",
+    question: "What are your average outstanding debtor days?",
+    subtitle: "This is the average days between invoice issue and payment receipt.",
+    options: [
+      { label: "Under 30 days", score: 0 },
+      { label: "30 to 45 days", score: 1 },
+      { label: "45 to 75 days", score: 2 },
+      { label: "More than 75 days, or I'm not certain", score: 3 },
+    ],
+    finding: "Receivables leakage: High debtor days mean you are providing interest-free working capital to your customers. At 12% cost of capital, every ₹1 Crore in receivables beyond 60 days costs approximately ₹6–7 Lac per year in hidden opportunity cost.",
+    weight: 2,
+  },
+  {
+    id: "q7",
+    category: "Product Profitability",
+    question: "Do you know which products or SKUs are your most and least profitable?",
+    subtitle: "This means margin per product line — not just revenue per product line.",
+    options: [
+      { label: "Yes — tracked and reviewed at least quarterly", score: 0 },
+      { label: "Roughly, but not formally tracked", score: 1 },
+      { label: "We price by gut feel and market rate", score: 2 },
+      { label: "No visibility at product or SKU level", score: 3 },
+    ],
+    finding: "Profitability blind spot: Without margin data at product level, you may be aggressively selling your least-profitable lines. This pattern is extremely common in manufacturing SMEs — and extremely costly over time.",
+    weight: 3,
+  },
+  {
+    id: "q8",
+    category: "Cost Pass-Through",
+    question: "When input costs rise, can you pass the increase to customers?",
+    subtitle: "Think about the last time your raw material, labour, or logistics costs increased — what actually happened.",
+    options: [
+      { label: "Yes — confidently, with an established mechanism", score: 0 },
+      { label: "Sometimes — with significant negotiation", score: 1 },
+      { label: "Rarely — customers push back and we absorb most increases", score: 2 },
+      { label: "No — contracts or relationships prevent price increases", score: 3 },
+    ],
+    finding: "Structural margin erosion: Inability to pass input cost increases means margin compression is built into your commercial structure. As costs continue to move, your margin continues to shrink — by design, not by accident.",
+    weight: 3,
+  },
+  {
+    id: "q9",
+    category: "Revenue Trajectory",
+    question: "How would you describe revenue growth over the last 2 years?",
+    subtitle: "Focus on the underlying trend, not one-off factors.",
+    options: [
+      { label: "Growing consistently at 15%+ per year", score: 0 },
+      { label: "Growing slowly at 5–15% per year", score: 1 },
+      { label: "Flat — roughly the same as two years ago", score: 2 },
+      { label: "Declining or highly erratic", score: 3 },
+    ],
+    finding: "Revenue stagnation: Flat or declining revenue combined with rising costs is a compounding margin problem. Without a structured commercial intervention, this trajectory continues — and typically accelerates.",
+    weight: 1,
+  },
+];
+
+function formatMoney(lac) {
+  if (lac >= 100) return `₹${(lac / 100).toFixed(1)} Cr`;
+  return `₹${Math.round(lac)} Lac`;
+}
+
+const BOOKING_URL = "https://calendar.app.google/LWEzfQoLqP42ZzqL8";
+
+ function B2BScorecard() {
+  const [screen, setScreen] = _react.useState.call(void 0, "intro");
+  const [currentQ, setCurrentQ] = _react.useState.call(void 0, 0);
+  const [answers, setAnswers] = _react.useState.call(void 0, Array(QUESTIONS.length).fill(null));
+  const [selectedIdx, setSelectedIdx] = _react.useState.call(void 0, null);
+  const [dir, setDir] = _react.useState.call(void 0, 1);
+
+  const total = QUESTIONS.length;
+
+  const handleSelect = (optIdx) => {
+    setSelectedIdx(optIdx);
+    const opt = QUESTIONS[currentQ].options[optIdx];
+    const updated = [...answers];
+    updated[currentQ] = {
+      optionIndex: optIdx,
+      score: opt.score,
+      bandIndex: opt.bandIndex !== undefined ? opt.bandIndex : null,
+      finding: QUESTIONS[currentQ].finding,
+      category: QUESTIONS[currentQ].category,
+    };
+    setAnswers(updated);
+
+    setTimeout(() => {
+      setSelectedIdx(null);
+      if (currentQ < total - 1) {
+        setDir(1);
+        setCurrentQ((q) => q + 1);
+      } else {
+        setScreen("results");
+      }
+    }, 320);
+  };
+
+  const handleBack = () => {
+    if (currentQ > 0) {
+      setDir(-1);
+      setCurrentQ((q) => q - 1);
+    }
+  };
+
+  const getResults = () => {
+    const bandIdx = _nullishCoalesce(_optionalChain([answers, 'access', _ => _[0], 'optionalAccess', _2 => _2.bandIndex]), () => ( 2));
+    const midpoint = REVENUE_BANDS[bandIdx].midpointLac;
+    const score = answers.slice(1).reduce((s, a) => s + (a ? a.score : 0), 0);
+
+    let band, label, leakLow, leakHigh, color, borderColor, bgColor, message;
+    if (score <= 8) {
+      band = "LOW RISK"; label = "Contained Leak Signals";
+      leakLow = midpoint * 0.01; leakHigh = midpoint * 0.03;
+      color = "#22c55e"; borderColor = "#16a34a"; bgColor = "rgba(34,197,94,0.1)";
+      message = "Your answers indicate relatively contained revenue leak signals. However, even well-run businesses typically leave 1–3% on the table. A free diagnostic call will confirm this picture — or surface leaks that are simply less visible on the surface.";
+    } else if (score <= 15) {
+      band = "MODERATE RISK"; label = "Significant Leaks Likely";
+      leakLow = midpoint * 0.04; leakHigh = midpoint * 0.08;
+      color = "#f59e0b"; borderColor = "#d97706"; bgColor = "rgba(245,158,11,0.1)";
+      message = "Multiple addressable revenue leaks detected across your commercial architecture. These are occurring right now, every month. A diagnostic audit will quantify them precisely and identify the highest-impact fixes.";
+    } else {
+      band = "HIGH RISK"; label = "Urgent Audit Recommended";
+      leakLow = midpoint * 0.08; leakHigh = midpoint * 0.15;
+      color = "#ef4444"; borderColor = "#dc2626"; bgColor = "rgba(239,68,68,0.1)";
+      message = "Significant, simultaneous revenue leaks detected across pricing, customer concentration, pipeline, and receivables. The opportunity cost of delay is substantial. A diagnostic audit is strongly recommended.";
+    }
+
+    const findings = answers.slice(1)
+      .filter((a) => a && a.score >= 2 && a.finding)
+      .map((a) => ({ finding: a.finding, category: a.category }))
+      .slice(0, 4);
+
+    return { score, maxScore: 24, band, label, leakLow, leakHigh, color, borderColor, bgColor, message, findings };
+  };
+
+  const results = screen === "results" ? getResults() : null;
+
+  return (
+    React.createElement('div', { className: "min-h-screen flex flex-col"  , style: { background: NAVY, fontFamily: "'Segoe UI', system-ui, sans-serif" },}
+      /* Header */
+      , React.createElement('div', { className: "px-5 py-3 flex items-center justify-between border-b"     , style: { background: NAVY_LIGHT, borderColor: "rgba(201,168,76,0.2)" },}
+        , React.createElement('div', null
+          , React.createElement('div', { className: "text-xs font-bold tracking-widest uppercase"   , style: { color: GOLD },}, "KARMA NIYATI" )
+          , React.createElement('div', { className: "text-white text-xs opacity-60"  ,}, "AI Assisted Consulting · Brijraj Desai"     )
+        )
+        , React.createElement('div', { className: "text-right",}
+          , React.createElement('div', { className: "text-xs font-semibold text-white opacity-70"   ,}, "Revenue Leak Scorecard"  )
+          , React.createElement('div', { className: "text-xs font-bold" , style: { color: GOLD },}, "B2B Manufacturing SME"  )
+        )
+      )
+
+      /* Body */
+      , React.createElement('div', { className: "flex-1 flex items-start justify-center p-5 pt-6"     ,}
+        , React.createElement('div', { className: "w-full max-w-lg" ,}
+          , React.createElement(_framermotion.AnimatePresence, { mode: "wait",}
+            /* INTRO SCREEN */
+            , screen === "intro" && (
+              React.createElement(_framermotion.motion.div, { key: "intro", initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -16 }, transition: { duration: 0.4 },}
+                , React.createElement('div', { className: "text-center mb-6" ,}
+                  , React.createElement('div', { className: "inline-block px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase mb-4"        , style: { background: "rgba(201,168,76,0.15)", color: GOLD, border: `1px solid ${GOLD}` },}, "FREE ASSESSMENT · 5 MINUTES"
+
+                  )
+                  , React.createElement('h1', { className: "text-2xl font-bold text-white mb-2 leading-tight"    ,}, "Revenue Leak Scorecard"  )
+                  , React.createElement('p', { className: "font-semibold text-base mb-3"  , style: { color: GOLD },}, "B2B Manufacturing SME"  )
+                  , React.createElement('p', { className: "text-gray-300 text-sm leading-relaxed"  ,}, "9 questions. Find out how much revenue your business is leaking — and exactly where it's going."
+
+                  )
+                )
+
+                , React.createElement('div', { className: "rounded-xl p-5 mb-5"  , style: { background: NAVY_CARD, border: `1px solid rgba(201,168,76,0.2)` },}
+                  , React.createElement('p', { className: "text-xs font-bold uppercase tracking-widest mb-3"    , style: { color: GOLD },}, "This scorecard analyses"  )
+                  , [
+                    ["Pricing Architecture", "Is your price structure keeping pace with cost inflation?"],
+                    ["Customer Concentration", "How exposed are you to losing a key customer?"],
+                    ["Gross Margin & Product Profitability", "Do you know which products are making or losing money?"],
+                    ["Pipeline Structure", "Is new revenue systematic or accidental?"],
+                    ["Receivables Management", "How much working capital are you subsidising for customers?"],
+                  ].map(([title, desc], i) => (
+                    React.createElement('div', { key: i, className: "flex items-start gap-3 mb-3 last:mb-0"    ,}
+                      , React.createElement('div', { className: "w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center mt-0.5 text-xs font-bold"         , style: { background: "rgba(201,168,76,0.2)", color: GOLD },}
+                        , i + 1
+                      )
+                      , React.createElement('div', null
+                        , React.createElement('div', { className: "text-white text-xs font-semibold"  ,}, title)
+                        , React.createElement('div', { className: "text-gray-400 text-xs" ,}, desc)
+                      )
+                    )
+                  ))
+                )
+
+                , React.createElement('div', { className: "rounded-xl p-4 mb-5"  , style: { background: "rgba(201,168,76,0.08)", border: `1px solid rgba(201,168,76,0.25)` },}
+                  , React.createElement('p', { className: "text-xs text-gray-300 leading-relaxed"  ,}
+                    , React.createElement('span', { className: "font-semibold", style: { color: GOLD },}, "Who is this for?"   ), " Founders and owners of manufacturing, fabrication, processing, and industrial trading businesses between ₹1 Crore and ₹50 Crore in annual revenue. Can be completed by the business owner directly or by their Chartered Accountant as part of a client review."
+                  )
+                )
+
+                , React.createElement('button', {
+                  onClick: () => setScreen("questions"),
+                  className: "w-full py-4 rounded-xl text-base font-bold transition-all duration-200 hover:opacity-90 active:scale-95"        ,
+                  style: { background: GOLD, color: NAVY },}
+, "Start Assessment →"
+
+                )
+                , React.createElement('p', { className: "text-center text-gray-500 text-xs mt-3"   ,}, "No sign-up required · Results shown immediately"      )
+              )
+            )
+
+            /* QUESTION SCREEN */
+            , screen === "questions" && (
+              React.createElement(_framermotion.motion.div, {
+                key: `q-${currentQ}`,
+                initial: { opacity: 0, x: dir * 40 },
+                animate: { opacity: 1, x: 0 },
+                exit: { opacity: 0, x: dir * -40 },
+                transition: { duration: 0.28, ease: "easeOut" },}
+
+                /* Progress */
+                , React.createElement('div', { className: "mb-5",}
+                  , React.createElement('div', { className: "flex justify-between items-center mb-2"   ,}
+                    , React.createElement('span', { className: "text-xs text-gray-400" ,}, "Question " , currentQ + 1, " of "  , total)
+                    , React.createElement('span', { className: "text-xs font-bold uppercase tracking-wide"   , style: { color: GOLD },}, QUESTIONS[currentQ].category)
+                  )
+                  , React.createElement('div', { className: "h-1.5 rounded-full overflow-hidden"  , style: { background: "rgba(255,255,255,0.1)" },}
+                    , React.createElement(_framermotion.motion.div, {
+                      className: "h-full rounded-full" ,
+                      style: { background: GOLD },
+                      initial: { width: `${(currentQ / total) * 100}%` },
+                      animate: { width: `${((currentQ + 1) / total) * 100}%` },
+                      transition: { duration: 0.4 },}
+                    )
+                  )
+                )
+
+                /* Question text */
+                , React.createElement('div', { className: "mb-5",}
+                  , React.createElement('h2', { className: "text-xl font-bold text-white leading-snug mb-2"    ,}, QUESTIONS[currentQ].question)
+                  , QUESTIONS[currentQ].subtitle && (
+                    React.createElement('p', { className: "text-gray-400 text-sm leading-relaxed"  ,}, QUESTIONS[currentQ].subtitle)
+                  )
+                )
+
+                /* Options */
+                , React.createElement('div', { className: "space-y-3 mb-5" ,}
+                  , QUESTIONS[currentQ].options.map((opt, i) => {
+                    const isSaved = _optionalChain([answers, 'access', _3 => _3[currentQ], 'optionalAccess', _4 => _4.optionIndex]) === i;
+                    const isSelected = selectedIdx === i;
+                    const highlighted = isSelected || (selectedIdx === null && isSaved);
+                    return (
+                      React.createElement(_framermotion.motion.button, {
+                        key: i,
+                        onClick: () => handleSelect(i),
+                        whileTap: { scale: 0.98 },
+                        disabled: selectedIdx !== null,
+                        className: "w-full text-left p-4 rounded-xl border transition-all duration-200"      ,
+                        style: {
+                          background: highlighted ? "rgba(201,168,76,0.15)" : NAVY_CARD,
+                          borderColor: highlighted ? GOLD : "rgba(255,255,255,0.1)",
+                          color: highlighted ? "#fff" : "#cbd5e1",
+                        },}
+
+                        , React.createElement('div', { className: "flex items-center gap-3"  ,}
+                          , React.createElement('div', {
+                            className: "w-5 h-5 rounded-full border-2 flex-shrink-0 flex items-center justify-center"       ,
+                            style: { borderColor: highlighted ? GOLD : "rgba(255,255,255,0.25)", background: highlighted ? GOLD : "transparent" },}
+
+                            , highlighted && React.createElement('div', { className: "w-2 h-2 rounded-full"  , style: { background: NAVY },} )
+                          )
+                          , React.createElement('span', { className: "text-sm font-medium" ,}, opt.label)
+                        )
+                      )
+                    );
+                  })
+                )
+
+                /* Back */
+                , currentQ > 0 && (
+                  React.createElement('button', { onClick: handleBack, className: "flex items-center gap-1 text-gray-500 text-xs hover:text-gray-300 transition-colors"      ,}
+                    , React.createElement(_lucidereact.ArrowLeft, { size: 12,} ), " Back to previous question"
+                  )
+                )
+              )
+            )
+
+            /* RESULTS SCREEN */
+            , screen === "results" && results && (
+              React.createElement(_framermotion.motion.div, { key: "results", initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5 },}
+                /* Band badge */
+                , React.createElement('div', { className: "text-center mb-5" ,}
+                  , React.createElement(_framermotion.motion.div, {
+                    initial: { scale: 0.8, opacity: 0 },
+                    animate: { scale: 1, opacity: 1 },
+                    transition: { delay: 0.2, type: "spring", stiffness: 200 },
+                    className: "inline-block px-4 py-2 rounded-full text-sm font-bold uppercase tracking-widest mb-3"        ,
+                    style: { background: results.bgColor, color: results.color, border: `2px solid ${results.color}` },}
+
+                    , results.band
+                  )
+                  , React.createElement('h2', { className: "text-2xl font-bold text-white mb-1"   ,}, results.label)
+                  , React.createElement('p', { className: "text-gray-400 text-sm" ,}, "Score: " , results.score, " / "  , results.maxScore)
+                )
+
+                /* Leak estimate */
+                , React.createElement(_framermotion.motion.div, {
+                  initial: { opacity: 0, y: 10 },
+                  animate: { opacity: 1, y: 0 },
+                  transition: { delay: 0.35 },
+                  className: "rounded-xl p-5 mb-4 text-center"   ,
+                  style: { background: results.bgColor, border: `1px solid ${results.borderColor}` },}
+
+                  , React.createElement('p', { className: "text-xs font-bold uppercase tracking-widest mb-2"    , style: { color: results.color },}, "Estimated Annual Revenue Leak"   )
+                  , React.createElement('p', { className: "text-3xl font-bold text-white mb-1"   ,}
+                    , formatMoney(results.leakLow), " – "  , formatMoney(results.leakHigh)
+                  )
+                  , React.createElement('p', { className: "text-xs text-gray-400 leading-relaxed"  ,}, "Illustrative estimate based on your revenue band and scorecard responses. Actual figure determined through diagnostic audit."
+
+                  )
+                )
+
+                /* Message */
+                , React.createElement(_framermotion.motion.div, {
+                  initial: { opacity: 0 },
+                  animate: { opacity: 1 },
+                  transition: { delay: 0.45 },
+                  className: "rounded-xl p-4 mb-4"  ,
+                  style: { background: NAVY_CARD, border: "1px solid rgba(255,255,255,0.08)" },}
+
+                  , React.createElement('p', { className: "text-gray-300 text-sm leading-relaxed"  ,}, results.message)
+                )
+
+                /* Findings */
+                , results.findings.length > 0 && (
+                  React.createElement(_framermotion.motion.div, {
+                    initial: { opacity: 0, y: 10 },
+                    animate: { opacity: 1, y: 0 },
+                    transition: { delay: 0.55 },
+                    className: "rounded-xl p-5 mb-5"  ,
+                    style: { background: NAVY_CARD, border: "1px solid rgba(255,255,255,0.08)" },}
+
+                    , React.createElement('p', { className: "text-xs font-bold uppercase tracking-widest mb-3"    , style: { color: GOLD },}, "Key Areas Flagged"  )
+                    , results.findings.map((f, i) => (
+                      React.createElement('div', { key: i, className: "flex items-start gap-3 mb-3 last:mb-0"    ,}
+                        , React.createElement('div', { className: "w-1.5 h-1.5 rounded-full mt-2 flex-shrink-0"    , style: { background: results.color },} )
+                        , React.createElement('div', null
+                          , React.createElement('div', { className: "text-xs font-bold text-white mb-0.5"   ,}, f.category)
+                          , React.createElement('div', { className: "text-xs text-gray-400 leading-relaxed"  ,}, f.finding)
+                        )
+                      )
+                    ))
+                  )
+                )
+
+                /* CTA */
+                , React.createElement(_framermotion.motion.div, { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.65 },}
+                  , React.createElement('a', {
+                    href: BOOKING_URL,
+                    target: "_blank",
+                    rel: "noopener noreferrer" ,
+                    className: "block w-full py-4 rounded-xl text-base font-bold text-center transition-all duration-200 hover:opacity-90 active:scale-95 mb-3"           ,
+                    style: { background: GOLD, color: NAVY },}
+
+                    , React.createElement(_lucidereact.Calendar, { size: 16, style: { display: "inline", marginRight: 8, verticalAlign: "middle" },} ), "Book Free 30-Min Revenue Leak Call"
+
+                  )
+                  , React.createElement('p', { className: "text-center text-xs text-gray-500 mb-5"   ,}, "No obligation · Free diagnostic call with Brijraj Desai"        )
+
+                  /* Contact strip */
+                  , React.createElement('div', { className: "rounded-xl p-4" , style: { background: NAVY_LIGHT, border: `1px solid rgba(201,168,76,0.15)` },}
+                    , React.createElement('p', { className: "text-xs font-bold uppercase tracking-widest mb-3 text-center"     , style: { color: GOLD },}, "Karma Niyati · AI Assisted Consulting"     )
+                    , React.createElement('div', { className: "flex flex-wrap justify-center gap-4"   ,}
+                      , React.createElement('a', { href: "tel:+917718871212", className: "flex items-center gap-1.5 text-gray-300 hover:text-white text-xs transition-colors"      ,}
+                        , React.createElement(_lucidereact.Phone, { size: 12, style: { color: GOLD },} ), " +91 77188 71212"
+                      )
+                      , React.createElement('a', { href: "mailto:karmaniyatibiz@gmail.com", className: "flex items-center gap-1.5 text-gray-300 hover:text-white text-xs transition-colors"      ,}
+                        , React.createElement(_lucidereact.Mail, { size: 12, style: { color: GOLD },} ), " karmaniyatibiz@gmail.com"
+                      )
+                      , React.createElement('a', { href: "https://karmaniyati.com", target: "_blank", rel: "noopener noreferrer" , className: "flex items-center gap-1.5 text-gray-300 hover:text-white text-xs transition-colors"      ,}
+                        , React.createElement(_lucidereact.Globe, { size: 12, style: { color: GOLD },} ), " karmaniyati.com"
+                      )
+                    )
+                  )
+                )
+
+                , React.createElement('button', {
+                  onClick: () => { setScreen("intro"); setCurrentQ(0); setAnswers(Array(QUESTIONS.length).fill(null)); setSelectedIdx(null); },
+                  className: "w-full mt-3 py-2 text-gray-500 text-xs hover:text-gray-300 transition-colors"      ,}
+, "Retake assessment"
+
+                )
+              )
+            )
+          )
+        )
+      )
+
+      /* Footer */
+      , React.createElement('div', { className: "px-5 py-3 text-center"  , style: { background: NAVY_LIGHT, borderTop: "1px solid rgba(255,255,255,0.06)" },}
+        , React.createElement('p', { className: "text-gray-600 text-xs" ,}, "© Karma Niyati · Find the Leak. Fix the System. Keep the Money."            )
+      )
+    )
+  );
+} exports.default = B2BScorecard;
+</script></head>
+  <body>
+  
+
+<div id="preview-app"></div></body></html>
